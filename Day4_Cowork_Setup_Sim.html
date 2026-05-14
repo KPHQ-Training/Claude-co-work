@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cowork Setup Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, sans-serif; background: #0a0a0a; color: #e8e8e8; height: 100vh; overflow: hidden; }
+
+/* ===== SCREEN SYSTEM ===== */
+.screen { display: none; width: 100vw; height: 100vh; position: absolute; top: 0; left: 0; }
+.screen.active { display: flex; }
+
+/* ===== SCREEN 1: DOWNLOAD PAGE ===== */
+.download-screen {
+  background: #0d0d0d;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.download-screen .logo-mark {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #c77b3f, #d4956a);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 700; color: #fff;
+  margin-bottom: 28px;
+}
+.download-screen h1 {
+  font-size: 32px; font-weight: 600; margin-bottom: 8px; color: #fff;
+}
+.download-screen .tagline {
+  font-size: 15px; color: #888; margin-bottom: 40px;
+}
+.download-btn {
+  background: #c77b3f;
+  color: #fff;
+  border: none;
+  padding: 14px 48px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.download-btn:hover { background: #b56d35; }
+.download-meta {
+  margin-top: 16px;
+  font-size: 12px;
+  color: #555;
+}
+
+/* ===== SCREEN 2: INSTALLING ===== */
+.install-screen {
+  background: #0d0d0d;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.install-screen .logo-mark {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, #c77b3f, #d4956a);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; font-weight: 700; color: #fff;
+  margin-bottom: 28px;
+}
+.install-screen h2 { font-size: 20px; font-weight: 500; color: #ccc; margin-bottom: 24px; }
+.progress-bar-outer {
+  width: 320px; height: 6px; background: #222; border-radius: 3px; overflow: hidden;
+}
+.progress-bar-inner {
+  height: 100%; background: #c77b3f; border-radius: 3px;
+  width: 0%; transition: width 2s ease-in-out;
+}
+.install-status { margin-top: 16px; font-size: 13px; color: #666; }
+
+/* ===== SCREEN 3: SIGN IN ===== */
+.signin-screen {
+  background: #0d0d0d;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.signin-card {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 48px 44px;
+  width: 400px;
+  text-align: center;
+}
+.signin-card .logo-mark {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, #c77b3f, #d4956a);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 700; color: #fff;
+  margin: 0 auto 20px;
+}
+.signin-card h2 { font-size: 22px; font-weight: 600; margin-bottom: 6px; color: #fff; }
+.signin-card .sub { font-size: 13px; color: #888; margin-bottom: 28px; }
+.signin-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: #0d0d0d;
+  border: 1px solid #333;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  margin-bottom: 12px;
+  outline: none;
+}
+.signin-input:focus { border-color: #c77b3f; }
+.signin-btn {
+  width: 100%;
+  background: #c77b3f;
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 4px;
+  transition: background 0.2s;
+}
+.signin-btn:hover { background: #b56d35; }
+.signin-divider { color: #444; font-size: 12px; margin: 16px 0; }
+.google-btn {
+  width: 100%;
+  background: #1a1a1a;
+  color: #ccc;
+  border: 1px solid #333;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+.google-btn:hover { border-color: #555; }
+
+/* ===== SCREEN 4: MAIN APP — EMPTY STATE ===== */
+.app-screen {
+  background: #0d0d0d;
+  flex-direction: row;
+}
+.app-sidebar {
+  width: 260px;
+  background: #111;
+  border-right: 1px solid #1e1e1e;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.app-sidebar .sidebar-logo {
+  display: flex; align-items: center; gap: 10px; padding: 8px 4px; margin-bottom: 20px;
+}
+.sidebar-logo .mark {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #c77b3f, #d4956a);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: #fff;
+}
+.sidebar-logo .name { font-size: 15px; font-weight: 600; color: #fff; }
+.sidebar-nav { flex: 1; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #888;
+  cursor: pointer;
+  margin-bottom: 2px;
+  transition: background 0.15s;
+}
+.sidebar-item:hover { background: #1a1a1a; color: #ccc; }
+.sidebar-item.active { background: #1e1e1e; color: #fff; }
+.sidebar-item .icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-section-label { font-size: 11px; color: #555; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; padding: 16px 12px 6px; }
+.sidebar-user {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px;
+  border-top: 1px solid #1e1e1e;
+  margin-top: auto;
+}
+.sidebar-user .avatar {
+  width: 32px; height: 32px; border-radius: 50%; background: #2a2a2a;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #888;
+}
+.sidebar-user .uname { font-size: 13px; color: #aaa; }
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.welcome-empty {
+  text-align: center;
+  max-width: 480px;
+}
+.welcome-empty h2 { font-size: 24px; font-weight: 600; margin-bottom: 8px; color: #fff; }
+.welcome-empty p { font-size: 14px; color: #777; line-height: 1.6; margin-bottom: 24px; }
+.setup-prompt-btn {
+  background: #c77b3f;
+  color: #fff;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.setup-prompt-btn:hover { background: #b56d35; }
+
+/* ===== SCREEN 5: CONNECTIONS PANEL ===== */
+.connections-panel {
+  background: #0d0d0d;
+  flex-direction: row;
+}
+.conn-sidebar {
+  width: 260px;
+  background: #111;
+  border-right: 1px solid #1e1e1e;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.conn-main {
+  flex: 1;
+  padding: 40px 48px;
+  overflow-y: auto;
+}
+.conn-main h2 { font-size: 22px; font-weight: 600; margin-bottom: 6px; color: #fff; }
+.conn-main .conn-sub { font-size: 14px; color: #777; margin-bottom: 32px; }
+
+.conn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.conn-card {
+  background: #161616;
+  border: 1px solid #222;
+  border-radius: 14px;
+  padding: 24px;
+  transition: border-color 0.2s;
+  cursor: pointer;
+  position: relative;
+}
+.conn-card:hover { border-color: #444; }
+.conn-card.connected { border-color: #2d6b3f; }
+.conn-card .conn-icon { font-size: 28px; margin-bottom: 12px; }
+.conn-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; color: #fff; }
+.conn-card p { font-size: 13px; color: #777; line-height: 1.5; }
+.conn-card .conn-status {
+  position: absolute;
+  top: 16px; right: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 6px;
+}
+.conn-status.not-connected { background: #1e1e1e; color: #666; }
+.conn-status.is-connected { background: #1a3a24; color: #4ade80; }
+
+/* ===== SCREEN 6: CONNECTING MODAL ===== */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.active { display: flex; }
+.modal-card {
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 16px;
+  padding: 40px;
+  width: 440px;
+  text-align: center;
+}
+.modal-card .modal-icon { font-size: 48px; margin-bottom: 16px; }
+.modal-card h3 { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: #fff; }
+.modal-card p { font-size: 14px; color: #777; margin-bottom: 24px; line-height: 1.5; }
+.modal-card .auth-btn {
+  background: #c77b3f;
+  color: #fff;
+  border: none;
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+  margin-bottom: 8px;
+}
+.modal-card .auth-btn:hover { background: #b56d35; }
+.modal-card .cancel-btn {
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 8px;
+}
+.modal-card .cancel-btn:hover { color: #999; }
+
+/* Auth flow */
+.auth-spinner {
+  width: 32px; height: 32px; border: 3px solid #333; border-top-color: #c77b3f;
+  border-radius: 50%; margin: 0 auto 16px;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.auth-success { color: #4ade80; font-size: 48px; margin-bottom: 16px; }
+
+/* ===== SCREEN 7: TESTING ===== */
+.test-screen {
+  background: #0d0d0d;
+  flex-direction: row;
+}
+.test-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.chat-area {
+  flex: 1;
+  padding: 40px 48px;
+  overflow-y: auto;
+}
+.chat-msg {
+  max-width: 680px;
+  margin-bottom: 24px;
+  display: none;
+}
+.chat-msg.visible { display: block; }
+.chat-msg .msg-role {
+  font-size: 12px; font-weight: 600; margin-bottom: 6px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.chat-msg.user .msg-role { color: #c77b3f; }
+.chat-msg.assistant .msg-role { color: #888; }
+.chat-msg .msg-body {
+  font-size: 14px; line-height: 1.7; color: #ccc;
+}
+.chat-msg.user .msg-body { color: #e8e8e8; }
+.chat-input-bar {
+  border-top: 1px solid #1e1e1e;
+  padding: 16px 48px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.chat-input {
+  flex: 1;
+  padding: 12px 16px;
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.chat-input:focus { border-color: #c77b3f; }
+.send-btn {
+  background: #c77b3f;
+  color: #fff;
+  border: none;
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.send-btn:hover { background: #b56d35; }
+
+/* Connection badges in test */
+.conn-badges {
+  display: flex; gap: 8px; padding: 12px 48px;
+  border-bottom: 1px solid #1e1e1e;
+}
+.conn-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: #1a3a24;
+  color: #4ade80;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+.conn-badge .badge-dot {
+  width: 6px; height: 6px; background: #4ade80; border-radius: 50%;
+}
+
+/* ===== STEP INDICATOR ===== */
+.step-indicator {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #161616;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 12px;
+  color: #666;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-indicator .step-current { color: #c77b3f; font-weight: 600; }
+.step-indicator .step-hint { color: #555; }
+.click-hint {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(199,123,63,0.15);
+  border: 1px solid rgba(199,123,63,0.3);
+  color: #c77b3f;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 20px;
+  border-radius: 8px;
+  z-index: 50;
+  animation: fadeInOut 2s ease-in-out infinite;
+}
+@keyframes fadeInOut {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- STEP INDICATOR -->
+<div class="step-indicator">
+  <span class="step-current" id="stepLabel">Step 1 of 8</span>
+  <span class="step-hint" id="stepHint">· Download</span>
+</div>
+<div class="click-hint" id="clickHint">Click anywhere to continue</div>
+
+<!-- SCREEN 1: DOWNLOAD -->
+<div class="screen download-screen active" id="screen1">
+  <div class="logo-mark">C</div>
+  <h1>Claude for Desktop</h1>
+  <div class="tagline">AI that works where you work</div>
+  <button class="download-btn" id="downloadBtn">Download for macOS</button>
+  <div class="download-meta">Also available for Windows · v1.2.4 · 142 MB</div>
+</div>
+
+<!-- SCREEN 2: INSTALLING -->
+<div class="screen install-screen" id="screen2">
+  <div class="logo-mark">C</div>
+  <h2>Installing Claude Desktop...</h2>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progressBar"></div>
+  </div>
+  <div class="install-status" id="installStatus">Preparing installation...</div>
+</div>
+
+<!-- SCREEN 3: SIGN IN -->
+<div class="screen signin-screen" id="screen3">
+  <div class="signin-card">
+    <div class="logo-mark">C</div>
+    <h2>Welcome to Claude</h2>
+    <div class="sub">Sign in to get started with Cowork</div>
+    <input class="signin-input" type="email" value="hello@keyplayershq.com" readonly>
+    <input class="signin-input" type="password" value="••••••••••••" readonly>
+    <button class="signin-btn" id="signinBtn">Sign In</button>
+    <div class="signin-divider">— or —</div>
+    <button class="google-btn">Continue with Google</button>
+  </div>
+</div>
+
+<!-- SCREEN 4: APP EMPTY STATE -->
+<div class="screen app-screen" id="screen4">
+  <div class="app-sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">C</div>
+      <div class="name">Claude</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item active"><span class="icon">💬</span> New Chat</div>
+      <div class="sidebar-item"><span class="icon">📁</span> Projects</div>
+      <div class="sidebar-section-label">Recent</div>
+      <div class="sidebar-item" style="color:#555; font-style:italic; font-size:13px; padding-left: 16px;">No conversations yet</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar">J</div>
+      <div class="uname">Jervis</div>
+    </div>
+  </div>
+  <div class="app-main">
+    <div class="welcome-empty">
+      <h2>Welcome to Cowork</h2>
+      <p>Connect your tools and folders to give Claude access to your real work. Cowork lets Claude read files, send Slack messages, check your calendar, and draft emails — all from here.</p>
+      <button class="setup-prompt-btn" id="setupBtn">Set Up Connections</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 5: CONNECTIONS PANEL -->
+<div class="screen connections-panel" id="screen5">
+  <div class="conn-sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">C</div>
+      <div class="name">Claude</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item"><span class="icon">💬</span> New Chat</div>
+      <div class="sidebar-item"><span class="icon">📁</span> Projects</div>
+      <div class="sidebar-item active"><span class="icon">🔌</span> Connections</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar">J</div>
+      <div class="uname">Jervis</div>
+    </div>
+  </div>
+  <div class="conn-main">
+    <h2>Connections</h2>
+    <div class="conn-sub">Connect your tools so Claude can work with your real data.</div>
+    <div class="conn-grid">
+      <div class="conn-card" id="folderCard">
+        <div class="conn-icon">📁</div>
+        <h3>Folders</h3>
+        <p>Give Claude access to files on your computer</p>
+        <div class="conn-status not-connected" id="folderStatus">Not connected</div>
+      </div>
+      <div class="conn-card" id="slackCard">
+        <div class="conn-icon">💬</div>
+        <h3>Slack</h3>
+        <p>Send messages, search channels, summarise threads</p>
+        <div class="conn-status not-connected" id="slackStatus">Not connected</div>
+      </div>
+      <div class="conn-card" id="gmailCard">
+        <div class="conn-icon">✉️</div>
+        <h3>Gmail</h3>
+        <p>Search emails, draft replies, summarise threads</p>
+        <div class="conn-status not-connected" id="gmailStatus">Not connected</div>
+      </div>
+      <div class="conn-card" id="calendarCard">
+        <div class="conn-icon">📅</div>
+        <h3>Google Calendar</h3>
+        <p>Check your schedule, prep for meetings</p>
+        <div class="conn-status not-connected" id="calendarStatus">Not connected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONNECTION AUTH -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-icon" id="modalIcon">📁</div>
+    <h3 id="modalTitle">Connect Folder</h3>
+    <p id="modalDesc">Select a folder from your computer. Claude will be able to read files inside it.</p>
+    <button class="auth-btn" id="modalAuthBtn">Select Folder</button><br>
+    <button class="cancel-btn" id="modalCancel">Cancel</button>
+  </div>
+</div>
+
+<!-- SCREEN 6: ALL CONNECTED -->
+<div class="screen connections-panel" id="screen6">
+  <div class="conn-sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">C</div>
+      <div class="name">Claude</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item"><span class="icon">💬</span> New Chat</div>
+      <div class="sidebar-item"><span class="icon">📁</span> Projects</div>
+      <div class="sidebar-item active"><span class="icon">🔌</span> Connections</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar">J</div>
+      <div class="uname">Jervis</div>
+    </div>
+  </div>
+  <div class="conn-main">
+    <h2>Connections</h2>
+    <div class="conn-sub">All your tools are connected. Claude can now access your real data.</div>
+    <div class="conn-grid">
+      <div class="conn-card connected">
+        <div class="conn-icon">📁</div>
+        <h3>Folders</h3>
+        <p>Client Work folder connected</p>
+        <div class="conn-status is-connected">Connected</div>
+      </div>
+      <div class="conn-card connected">
+        <div class="conn-icon">💬</div>
+        <h3>Slack</h3>
+        <p>KeyPlayers HQ workspace</p>
+        <div class="conn-status is-connected">Connected</div>
+      </div>
+      <div class="conn-card connected">
+        <div class="conn-icon">✉️</div>
+        <h3>Gmail</h3>
+        <p>hello@keyplayershq.com</p>
+        <div class="conn-status is-connected">Connected</div>
+      </div>
+      <div class="conn-card connected">
+        <div class="conn-icon">📅</div>
+        <h3>Google Calendar</h3>
+        <p>Primary calendar synced</p>
+        <div class="conn-status is-connected">Connected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 7: TEST CHAT -->
+<div class="screen test-screen" id="screen7">
+  <div class="conn-sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">C</div>
+      <div class="name">Claude</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item active"><span class="icon">💬</span> New Chat</div>
+      <div class="sidebar-item"><span class="icon">📁</span> Projects</div>
+      <div class="sidebar-item"><span class="icon">🔌</span> Connections</div>
+      <div class="sidebar-section-label">Recent</div>
+      <div class="sidebar-item"><span class="icon" style="opacity:0.5">💬</span> Testing connections</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar">J</div>
+      <div class="uname">Jervis</div>
+    </div>
+  </div>
+  <div class="test-main">
+    <div class="conn-badges">
+      <div class="conn-badge"><div class="badge-dot"></div> Folders</div>
+      <div class="conn-badge"><div class="badge-dot"></div> Slack</div>
+      <div class="conn-badge"><div class="badge-dot"></div> Gmail</div>
+      <div class="conn-badge"><div class="badge-dot"></div> Calendar</div>
+    </div>
+    <div class="chat-area" id="chatArea">
+      <div class="chat-msg user" id="msg1">
+        <div class="msg-role">You</div>
+        <div class="msg-body">What files do I have in my Client Work folder?</div>
+      </div>
+      <div class="chat-msg assistant" id="msg2">
+        <div class="msg-role">Claude</div>
+        <div class="msg-body">I can see the following files in your Client Work folder:<br><br>
+        📄 MOCK_DATA.csv<br>
+        📄 onboarding-checklist.docx<br>
+        📄 Q2-report-draft.md<br>
+        📁 Client Briefs/<br>
+        📁 Templates/<br><br>
+        The MOCK_DATA.csv has 38 client contacts. Want me to do anything with these files?</div>
+      </div>
+      <div class="chat-msg user" id="msg3">
+        <div class="msg-role">You</div>
+        <div class="msg-body">What's on my calendar for tomorrow?</div>
+      </div>
+      <div class="chat-msg assistant" id="msg4">
+        <div class="msg-role">Claude</div>
+        <div class="msg-body">Here's your schedule for tomorrow:<br><br>
+        🕘 <strong>9:00 AM</strong> — Team standup (30 min)<br>
+        🕚 <strong>11:00 AM</strong> — Client onboarding call — Bloom & Brew (45 min)<br>
+        🕑 <strong>2:00 PM</strong> — Content review with Mitch (30 min)<br>
+        🕓 <strong>4:30 PM</strong> — VA training prep (blocked time)<br><br>
+        You've got a fairly packed day. Want me to prep notes for any of these meetings?</div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input class="chat-input" placeholder="Ask Claude anything..." readonly>
+      <button class="send-btn">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 8: DONE -->
+<div class="screen app-screen" id="screen8">
+  <div class="app-sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">C</div>
+      <div class="name">Claude</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item active"><span class="icon">💬</span> New Chat</div>
+      <div class="sidebar-item"><span class="icon">📁</span> Projects</div>
+      <div class="sidebar-item"><span class="icon">🔌</span> Connections</div>
+      <div class="sidebar-section-label">Recent</div>
+      <div class="sidebar-item"><span class="icon" style="opacity:0.5">💬</span> Testing connections</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar">J</div>
+      <div class="uname">Jervis</div>
+    </div>
+  </div>
+  <div class="app-main">
+    <div class="welcome-empty">
+      <h2 style="color: #4ade80;">✓ You're all set</h2>
+      <p>Cowork is installed, signed in, and connected to your folder, Slack, Gmail, and Calendar. Claude can now see your real work and take action inside your tools.</p>
+      <p style="color: #555; font-size: 13px; margin-top: 8px;">Start a new chat and put it to work.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const steps = [
+  { screen: 'screen1', label: 'Step 1 of 8', hint: '· Download Cowork' },
+  { screen: 'screen2', label: 'Step 2 of 8', hint: '· Installing' },
+  { screen: 'screen3', label: 'Step 3 of 8', hint: '· Sign In' },
+  { screen: 'screen4', label: 'Step 4 of 8', hint: '· Welcome' },
+  { screen: 'screen5', label: 'Step 5 of 8', hint: '· Connections', sub: 'connections' },
+  { screen: 'screen6', label: 'Step 6 of 8', hint: '· All Connected' },
+  { screen: 'screen7', label: 'Step 7 of 8', hint: '· Test It', sub: 'chat' },
+  { screen: 'screen8', label: 'Step 8 of 8', hint: '· Done' },
+];
+
+let currentStep = 0;
+let connectionStep = 0; // 0=folder, 1=slack, 2=gmail, 3=calendar
+let chatStep = 0;
+let transitioning = false;
+
+const connData = [
+  { icon: '📁', title: 'Connect Folder', desc: 'Select a folder from your computer. Claude will be able to read files inside it.', btn: 'Select Folder', statusId: 'folderStatus' },
+  { icon: '💬', title: 'Connect Slack', desc: 'Sign in to your Slack workspace. Claude will be able to read and send messages.', btn: 'Authorise with Slack', statusId: 'slackStatus' },
+  { icon: '✉️', title: 'Connect Gmail', desc: 'Sign in with your Google account. Claude will be able to search and draft emails.', btn: 'Authorise with Google', statusId: 'gmailStatus' },
+  { icon: '📅', title: 'Connect Calendar', desc: 'Sign in with your Google account. Claude will be able to see your schedule.', btn: 'Authorise with Google', statusId: 'calendarStatus' },
+];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function updateIndicator() {
+  document.getElementById('stepLabel').textContent = steps[currentStep].label;
+  document.getElementById('stepHint').textContent = steps[currentStep].hint;
+}
+
+function showModal(data) {
+  document.getElementById('modalIcon').textContent = data.icon;
+  document.getElementById('modalTitle').textContent = data.title;
+  document.getElementById('modalDesc').textContent = data.desc;
+  document.getElementById('modalAuthBtn').textContent = data.btn;
+  document.getElementById('modal').classList.add('active');
+}
+
+function hideModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+
+function connectItem(idx) {
+  const card = document.getElementById(connData[idx].statusId);
+  // Show auth spinner
+  const modalCard = document.getElementById('modalCard');
+  modalCard.innerHTML = `
+    <div class="auth-spinner"></div>
+    <h3>Connecting...</h3>
+    <p>Waiting for authorisation</p>
+  `;
+
+  setTimeout(() => {
+    modalCard.innerHTML = `
+      <div class="auth-success">✓</div>
+      <h3>Connected</h3>
+      <p>${connData[idx].title.replace('Connect ', '')} is now connected to Claude.</p>
+    `;
+    card.textContent = 'Connected';
+    card.className = 'conn-status is-connected';
+
+    setTimeout(() => {
+      hideModal();
+      // Reset modal
+      modalCard.innerHTML = `
+        <div class="modal-icon" id="modalIcon">📁</div>
+        <h3 id="modalTitle">Connect</h3>
+        <p id="modalDesc"></p>
+        <button class="auth-btn" id="modalAuthBtn">Connect</button><br>
+        <button class="cancel-btn" id="modalCancel">Cancel</button>
+      `;
+      connectionStep++;
+    }, 800);
+  }, 1500);
+}
+
+// Main click handler
+document.addEventListener('click', (e) => {
+  if (transitioning) return;
+
+  // Don't advance if modal is open
+  if (document.getElementById('modal').classList.contains('active')) return;
+
+  transitioning = true;
+
+  if (currentStep === 0) {
+    // Download → Installing
+    currentStep = 1;
+    showScreen('screen2');
+    updateIndicator();
+    // Animate progress bar
+    setTimeout(() => {
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('installStatus').textContent = 'Installing components...';
+    }, 100);
+    setTimeout(() => {
+      document.getElementById('installStatus').textContent = 'Installation complete';
+    }, 2000);
+    setTimeout(() => { transitioning = false; }, 500);
+  }
+  else if (currentStep === 1) {
+    // Installing → Sign In
+    currentStep = 2;
+    showScreen('screen3');
+    updateIndicator();
+    setTimeout(() => { transitioning = false; }, 300);
+  }
+  else if (currentStep === 2) {
+    // Sign In → Welcome
+    currentStep = 3;
+    showScreen('screen4');
+    updateIndicator();
+    setTimeout(() => { transitioning = false; }, 300);
+  }
+  else if (currentStep === 3) {
+    // Welcome → Connections
+    currentStep = 4;
+    showScreen('screen5');
+    updateIndicator();
+    connectionStep = 0;
+    setTimeout(() => { transitioning = false; }, 300);
+  }
+  else if (currentStep === 4) {
+    // Connections — cycle through each one
+    if (connectionStep < 4) {
+      showModal(connData[connectionStep]);
+      setTimeout(() => {
+        connectItem(connectionStep);
+        transitioning = false;
+      }, 100);
+    } else {
+      // All connected → show all-connected screen
+      currentStep = 5;
+      showScreen('screen6');
+      updateIndicator();
+      setTimeout(() => { transitioning = false; }, 300);
+    }
+  }
+  else if (currentStep === 5) {
+    // All connected → Test chat
+    currentStep = 6;
+    showScreen('screen7');
+    updateIndicator();
+    chatStep = 0;
+    setTimeout(() => { transitioning = false; }, 300);
+  }
+  else if (currentStep === 6) {
+    // Chat — reveal messages one by one
+    chatStep++;
+    const msg = document.getElementById('msg' + chatStep);
+    if (msg) {
+      msg.classList.add('visible');
+      msg.scrollIntoView({ behavior: 'smooth' });
+    }
+    if (chatStep >= 4) {
+      // All messages shown → next click goes to done
+      setTimeout(() => {
+        currentStep = 7;
+        updateIndicator();
+        transitioning = false;
+      }, 300);
+    } else {
+      setTimeout(() => { transitioning = false; }, 200);
+    }
+  }
+  else if (currentStep === 7) {
+    // Done screen
+    showScreen('screen8');
+    updateIndicator();
+    document.getElementById('clickHint').style.display = 'none';
+    setTimeout(() => { transitioning = false; }, 300);
+  }
+  else {
+    transitioning = false;
+  }
+});
+
+// Handle modal auth button click
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'modalAuthBtn') {
+    e.stopPropagation();
+  }
+  if (e.target.id === 'modalCancel') {
+    e.stopPropagation();
+    hideModal();
+  }
+});
+</script>
+
+</body>
+</html>
